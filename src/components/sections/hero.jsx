@@ -214,4 +214,6 @@ function Hero({ accent, density, headlineMode }) {
   );
 }
 
+
+
 export { HeroCanvas, OrbitalVisual, Hero };

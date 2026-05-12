@@ -1,16 +1,44 @@
 import type { Metadata, Viewport } from 'next';
+import { caveat, instrumentSerif, inter, jetbrainsMono } from './fonts';
 import './globals.css';
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://maya.studio';
+
 export const metadata: Metadata = {
-  title: 'Maya Okafor — Independent product & motion designer',
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'Maya Okafor — Independent product & motion designer',
+    template: '%s · Maya Okafor',
+  },
   description:
-    'Portfolio of Maya Okafor — independent product and motion designer crafting brand systems, interfaces, and motion for ambitious teams.',
+    'Portfolio of Maya Okafor — independent product and motion designer crafting brand systems, interfaces, and motion for ambitious teams. Brooklyn, NY.',
+  keywords: [
+    'product designer',
+    'motion designer',
+    'brand designer',
+    'design portfolio',
+    'Brooklyn',
+    'independent designer',
+  ],
+  authors: [{ name: 'Maya Okafor' }],
+  creator: 'Maya Okafor',
   openGraph: {
     title: 'Maya Okafor — Independent product & motion designer',
     description:
       'Portfolio of Maya Okafor — independent product and motion designer crafting brand systems, interfaces, and motion for ambitious teams.',
+    url: siteUrl,
+    siteName: 'Maya Okafor',
     type: 'website',
+    locale: 'en_US',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Maya Okafor — Independent product & motion designer',
+    description:
+      'Brand systems, interfaces, and motion for ambitious teams. Brooklyn, NY.',
+    creator: '@mayaokafor',
+  },
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -21,19 +49,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" style={{ ['--accent' as string]: '#12d3ad' } as React.CSSProperties}>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap"
-          rel="stylesheet"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap"
-          rel="stylesheet"
-        />
-      </head>
+    <html
+      lang="en"
+      className={`${inter.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} ${caveat.variable}`}
+      style={{ ['--accent' as string]: '#12d3ad' } as React.CSSProperties}
+    >
       <body>{children}</body>
     </html>
   );

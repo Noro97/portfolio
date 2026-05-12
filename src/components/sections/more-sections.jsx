@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const xS = useState;
+const xE = useEffect;
+const xR = useRef;
 
 // ---------- TIMELINE ----------
 function Timeline({ accent }) {
@@ -163,7 +166,7 @@ function ShowReel({ accent }) {
   const [playing, setPlaying] = xS(false);
   return (
     <section className="reel" data-screen-label="Showreel">
-      <div className="reel-frame" onClick={() => setPlaying(!playing)}>
+      <div className="reel-frame" role="button" tabIndex={0} aria-label={playing ? "Pause reel" : "Play reel"} onClick={() => setPlaying((p) => !p)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPlaying((p) => !p); } }}>
         <div className="reel-bg">
           <div className="reel-rings">
             {[0,1,2,3,4].map(i => (
@@ -283,7 +286,7 @@ function VisualFeed({ accent }) {
 
 // ---------- BIG MARQUEE WORDS ----------
 function BigMarquee({ accent }) {
-  const words = ["available", "for hire", "Q3 2026", "Brooklyn", "remote OK", "EU friendly"];
+  const words = ["available", "for hire", "May 2026", "Brooklyn", "remote OK", "EU friendly"];
   const all = [...words, ...words, ...words];
   return (
     <section className="big-marq" data-screen-label="Big marquee">
@@ -298,8 +301,5 @@ function BigMarquee({ accent }) {
     </section>
   );
 }
-
-Object.assign(window, { Timeline, ToolStack, CompareTable, Awards, ShowReel, Writing, VisualFeed, BigMarquee });
-
 
 export { Timeline, ToolStack, CompareTable, Awards, ShowReel, Writing, VisualFeed, BigMarquee };

@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const yS = useState;
+const yE = useEffect;
+const yR = useRef;
 
 // ---------- BRIEF ASSISTANT (AI Prompt Box style) ----------
 function BriefAssistant({ accent }) {
@@ -185,12 +188,24 @@ function CommandPalette({ accent }) {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
         setOpen(v => !v);
+        return;
       }
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") { setOpen(false); return; }
+      if (!open) return;
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setSelected((s) => Math.min(filtered.length - 1, s + 1));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setSelected((s) => Math.max(0, s - 1));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        setOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [open, filtered.length]);
 
   yE(() => { if (open) setTimeout(() => inputRef.current?.focus(), 30); }, [open]);
   yE(() => { setSelected(0); }, [query]);
@@ -348,8 +363,5 @@ function AnimatedSub({ accent }) {
     </section>
   );
 }
-
-Object.assign(window, { BriefAssistant, AgentPlan, CommandPalette, MessageDock, AnimatedSub });
-
 
 export { BriefAssistant, AgentPlan, CommandPalette, MessageDock, AnimatedSub };

@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const aS = useState;
+const aE = useEffect;
+const aR = useRef;
 
 // ====================================================================
 // 1. TYPEWRITER HEADLINE — auto-cycles through phrases with caret
@@ -25,7 +28,7 @@ function TypewriterBlock({ accent }) {
     }
     if (deleting && text === "") {
       setDeleting(false);
-      setPhraseIdx((phraseIdx + 1) % phrases.length);
+      setPhraseIdx((p) => (p + 1) % phrases.length);
       return;
     }
     const speed = deleting ? 30 : 70;
@@ -368,8 +371,5 @@ function KeyboardSheet({ accent }) {
     </section>
   );
 }
-
-Object.assign(window, { TypewriterBlock, TiltShowcase, FlapCounter, TypeTester, ChatTestimonials, KeyboardSheet });
-
 
 export { TypewriterBlock, TiltShowcase, TiltCard, FlapCounter, TypeTester, ChatTestimonials, KeyboardSheet };

@@ -8,9 +8,14 @@ import type { Tweaks } from '@/types';
 
 import { Reveal } from '@/components/ui/reveal';
 
-import { Hero } from '@/components/sections/hero';
-import { Nav, SocialProof, Gallery, About, Contact, Footer } from '@/components/sections/sections';
 import {
+  Hero$,
+  Nav,
+  SocialProof,
+  Gallery,
+  About,
+  Contact,
+  Footer,
   StatsMarquee,
   Services,
   Process,
@@ -18,9 +23,10 @@ import {
   Press,
   FAQ,
   CTABanner,
-} from '@/components/sections/extra-sections';
-import { StatPills, MediaTiles, BentoGrid, MentorshipBlock } from '@/components/sections/media-sections';
-import {
+  StatPills,
+  MediaTiles,
+  BentoGrid,
+  MentorshipBlock,
   Timeline,
   ToolStack,
   CompareTable,
@@ -29,15 +35,11 @@ import {
   Writing,
   VisualFeed,
   BigMarquee,
-} from '@/components/sections/more-sections';
-import {
   BriefAssistant,
   AgentPlan,
   CommandPalette,
   MessageDock,
   AnimatedSub,
-} from '@/components/sections/interactive-sections';
-import {
   PriorityStack,
   StickyBoard,
   ScrubReel,
@@ -45,16 +47,12 @@ import {
   LogoWall,
   ColorPalette,
   MagneticCTA,
-} from '@/components/sections/advanced-sections';
-import {
   TypewriterBlock,
   TiltShowcase,
   FlapCounter,
   TypeTester,
   ChatTestimonials,
   KeyboardSheet,
-} from '@/components/sections/creative-sections';
-import {
   SpotlightSection,
   ImageTrail,
   HorizontalShelf,
@@ -64,7 +62,7 @@ import {
   GlitchSection,
   AvailabilityCalendar,
   ScratchReveal,
-} from '@/components/sections/creative-batch-2';
+} from '@/components/sections';
 
 import {
   TweaksPanel,
@@ -73,7 +71,7 @@ import {
   TweakSlider,
   TweakToggle,
   TweakColor,
-} from '@/components/tweaks/tweaks-panel';
+} from '@/components/tweaks';
 
 const DEFAULT_TWEAKS: Tweaks = {
   accent: '#12d3ad',
@@ -81,6 +79,8 @@ const DEFAULT_TWEAKS: Tweaks = {
   headlineMode: 'direct',
   lightMode: false,
 };
+
+const HEADLINE_MODES = ['bold', 'poetic', 'direct'] as const;
 
 export function Portfolio() {
   const [tweaks, setTweak] = useTweaks(DEFAULT_TWEAKS);
@@ -96,7 +96,7 @@ export function Portfolio() {
   return (
     <>
       <Nav accent={accent} />
-      <Hero accent={accent} density={density} headlineMode={headlineMode} />
+      <Hero$ accent={accent} density={density} headlineMode={headlineMode} />
       <Reveal><SocialProof /></Reveal>
       <StatsMarquee accent={accent} />
       <Reveal><StatPills accent={accent} /></Reveal>
@@ -142,7 +142,7 @@ export function Portfolio() {
       <CommandPalette accent={accent} />
       <MessageDock accent={accent} />
       <SpinningSticker accent={accent} />
-      <NowPlaying accent={accent} />
+      <NowPlaying />
       <Reveal><Press accent={accent} /></Reveal>
       <Reveal><FAQ accent={accent} /></Reveal>
       <Reveal><CTABanner accent={accent} /></Reveal>
@@ -150,14 +150,14 @@ export function Portfolio() {
       <Reveal><Footer accent={accent} /></Reveal>
 
       <TweaksPanel title="Tweaks">
-        <TweakSection label="Accent">{null}</TweakSection>
-        <TweakColor label="Accent color" value={accent} onChange={(v: string) => setTweak('accent', v)} />
-        <TweakSection label="Hero">{null}</TweakSection>
+        <TweakSection label="Accent" />
+        <TweakColor label="Accent color" value={accent} onChange={(v) => setTweak('accent', v)} />
+        <TweakSection label="Hero" />
         <TweakRadio
           label="Headline"
           value={headlineMode}
-          options={['bold', 'poetic', 'direct']}
-          onChange={(v: Tweaks['headlineMode']) => setTweak('headlineMode', v)}
+          options={HEADLINE_MODES}
+          onChange={(v) => setTweak('headlineMode', v)}
         />
         <TweakSlider
           label="Glyph density"
@@ -165,10 +165,10 @@ export function Portfolio() {
           max={48}
           step={2}
           value={density}
-          onChange={(v: number) => setTweak('density', v)}
+          onChange={(v) => setTweak('density', v)}
         />
-        <TweakSection label="Theme">{null}</TweakSection>
-        <TweakToggle label="Light mode" value={lightMode} onChange={(v: boolean) => setTweak('lightMode', v)} />
+        <TweakSection label="Theme" />
+        <TweakToggle label="Light mode" value={lightMode} onChange={(v) => setTweak('lightMode', v)} />
       </TweaksPanel>
     </>
   );

@@ -1,6 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const zS = useState;
+const zE = useEffect;
+const zR = useRef;
+const zC = useCallback;
 
 // ====================================================================
 // 1. DRAGGABLE PRIORITY STACK — reorder services by dragging
@@ -427,8 +431,5 @@ function MagneticCTA({ accent }) {
     </section>
   );
 }
-
-Object.assign(window, { PriorityStack, StickyBoard, ScrubReel, ExpandingCards, LogoWall, ColorPalette, MagneticCTA });
-
 
 export { PriorityStack, StickyBoard, ScrubReel, ExpandingCards, LogoWall, ColorPalette, MagneticCTA };

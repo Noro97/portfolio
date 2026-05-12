@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const bS = useState;
+const bE = useEffect;
+const bR = useRef;
 
 // ====================================================================
 // 1. SPOTLIGHT CURSOR — section that reveals text under a moving spotlight
@@ -93,10 +96,9 @@ function HorizontalShelf({ accent }) {
     const el = ref.current;
     if (!el) return;
     const onWheel = (e) => {
-      // Only hijack when section is roughly centered in viewport
+      // Only hijack when section is genuinely in the viewport
       const r = el.getBoundingClientRect();
-      const center = r.top + r.height / 2;
-      if (Math.abs(center - window.innerHeight / 2) > window.innerHeight / 2) return;
+      if (r.bottom < 0 || r.top > window.innerHeight) return;
       const max = el.scrollWidth - el.clientWidth;
       if ((e.deltaY > 0 && el.scrollLeft < max) || (e.deltaY < 0 && el.scrollLeft > 0)) {
         e.preventDefault();
@@ -152,7 +154,7 @@ function HorizontalShelf({ accent }) {
 // 4. SPINNING STICKER + NOW PLAYING — fixed corner widgets
 // ====================================================================
 function SpinningSticker({ accent }) {
-  const text = "AVAILABLE FOR Q3 ・ BROOKLYN STUDIO ・ ";
+  const text = "AVAILABLE MAY 2026 · BROOKLYN STUDIO ·";
   const chars = text.split("");
   return (
     <a href="#contact" className="sticker" style={{ borderColor: accent }}>
@@ -162,7 +164,7 @@ function SpinningSticker({ accent }) {
             key={i}
             className="sticker-char"
             style={{
-              transform: `rotate(${(360 / chars.length) * i}deg) translateY(-44px)`,
+              transform: `translate(-50%, -50%) rotate(${(360 / chars.length) * i}deg) translateY(-44px)`,
             }}
           >
             {c}
@@ -389,33 +391,40 @@ function ScratchReveal({ accent }) {
     }
   }, [accent]);
 
-  let drawing = false;
+  const drawingRef = bR(false);
   const checkProgress = () => {
     const c = canvasRef.current;
+    if (!c) return;
     const ctx = c.getContext("2d");
     const data = ctx.getImageData(0, 0, c.width, c.height).data;
     let cleared = 0;
+    let samples = 0;
     for (let i = 3; i < data.length; i += 400) {
-      if (data[i] === 0) cleared++;
+      samples++;
+      if (data[i] < 50) cleared++;
     }
-    setProgress(Math.min(100, (cleared / (data.length / 400)) * 100));
+    setProgress(Math.min(100, (cleared / samples) * 100));
   };
-
-  const onDown = (e) => { drawing = true; scratch(e); };
-  const onMove = (e) => { if (drawing) scratch(e); };
-  const onUp = () => { drawing = false; checkProgress(); };
 
   const scratch = (e) => {
     const c = canvasRef.current;
+    if (!c) return;
     const r = c.getBoundingClientRect();
-    const x = (e.clientX || e.touches?.[0]?.clientX) - r.left;
-    const y = (e.clientY || e.touches?.[0]?.clientY) - r.top;
+    const cx = e.clientX ?? e.touches?.[0]?.clientX;
+    const cy = e.clientY ?? e.touches?.[0]?.clientY;
+    if (cx == null || cy == null) return;
+    const x = cx - r.left;
+    const y = cy - r.top;
     const ctx = c.getContext("2d");
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
     ctx.arc(x, y, 32, 0, Math.PI * 2);
     ctx.fill();
   };
+
+  const onDown = (e) => { drawingRef.current = true; scratch(e); };
+  const onMove = (e) => { if (drawingRef.current) { scratch(e); checkProgress(); } };
+  const onUp = () => { drawingRef.current = false; checkProgress(); };
 
   return (
     <section className="scratch" data-screen-label="Scratch reveal">
@@ -454,11 +463,5 @@ function ScratchReveal({ accent }) {
     </section>
   );
 }
-
-Object.assign(window, {
-  SpotlightSection, ImageTrail, HorizontalShelf, SpinningSticker, NowPlaying,
-  HoverPreviewRows, GlitchSection, AvailabilityCalendar, ScratchReveal,
-});
-
 
 export { SpotlightSection, ImageTrail, HorizontalShelf, SpinningSticker, NowPlaying, HoverPreviewRows, GlitchSection, AvailabilityCalendar, ScratchReveal };

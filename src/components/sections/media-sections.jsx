@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const mS = useState;
+const mE = useEffect;
+const mR = useRef;
 
 // ---------- STAT PILLS (ref 1) ----------
 function StatPills({ accent }) {
@@ -318,8 +321,5 @@ function MentorshipBlock({ accent }) {
     </section>
   );
 }
-
-Object.assign(window, { StatPills, MediaTiles, BentoGrid, MentorshipBlock });
-
 
 export { StatPills, MediaTiles, TilePattern, BentoGrid, MentorshipBlock };

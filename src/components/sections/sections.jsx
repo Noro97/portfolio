@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const useS = useState;
+const useE = useEffect;
+const useR = useRef;
 
 function Nav({ accent }) {
   const [scrolled, setScrolled] = useS(false);
@@ -30,9 +33,11 @@ function Nav({ accent }) {
 function SocialProof() {
   const clients = [
   { name: "LINEAR.WAVE", note: "Series B fintech" },
-  { name: "▲ Northbound", note: "Climate startup" },
-  { name: "LINEAR.WAVE", note: "Y Combinator W24" },
-  { name: "LINEAR.WAVE", note: "Design studio" }];
+  { name: "▲ NORTHBOUND", note: "Climate startup" },
+  { name: "SPOOL", note: "Y Combinator W24" },
+  { name: "ATLAS DS", note: "Design system" },
+  { name: "METHOD BANK", note: "Fintech rebrand" },
+  { name: "COSMIC FM", note: "Podcast network" }];
 
   return (
     <section className="proof" data-screen-label="02 Social Proof">
@@ -355,7 +360,7 @@ function About({ accent }) {
               motion grammar that ties it together.
             </p>
             <ul className="bio-list">
-              <li><span>Currently</span><span>Independent — booking Q3 2026</span></li>
+              <li><span>Currently</span><span>Independent — booking May 2026</span></li>
               <li><span>Previously</span><span>Atelier Six, Frog, Pentagram (intern)</span></li>
               <li><span>Tools</span><span>Figma, Origami, After Effects, Cursor</span></li>
               <li><span>Speaks at</span><span>Config, Awwwards Conf, IxDA</span></li>
@@ -418,6 +423,9 @@ function Contact({ accent }) {
   const [touched, setTouched] = useS({});
   const [sent, setSent] = useS(false);
   const [sending, setSending] = useS(false);
+  const timerRef = useR(null);
+
+  useE(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
   const errors = {
     name: form.name.trim().length < 2 ? "Tell me what to call you" : "",
@@ -431,7 +439,7 @@ function Contact({ accent }) {
     setTouched({ name: true, email: true, message: true });
     if (!valid) return;
     setSending(true);
-    setTimeout(() => {setSending(false);setSent(true);}, 900);
+    timerRef.current = setTimeout(() => { setSending(false); setSent(true); }, 900);
   }
 
   if (sent) {
@@ -604,7 +612,5 @@ function Footer({ accent }) {
     </footer>);
 
 }
-
-Object.assign(window, { Nav, SocialProof, Gallery, About, Contact, Footer });
 
 export { Nav, SocialProof, ProjectPattern, ProjectCard, Gallery, About, Contact, Footer, PROJECTS, TESTIMONIALS };

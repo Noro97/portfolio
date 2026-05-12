@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+const uS = useState;
+const uE = useEffect;
+const uR = useRef;
 
 // ---------- MARQUEE STATS BAR ----------
 function StatsMarquee({ accent }) {
@@ -282,8 +285,5 @@ function CTABanner({ accent }) {
     </section>
   );
 }
-
-Object.assign(window, { StatsMarquee, Services, Process, Pricing, Press, FAQ, CTABanner });
-
 
 export { StatsMarquee, Services, Process, Pricing, Press, FAQ, CTABanner };
