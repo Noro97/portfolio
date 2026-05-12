@@ -43,3 +43,8 @@ yarn-error.log*
 
 # legacy reference
 _legacy/
+
+# claude code / agent skills
+.agents/
+skills-lock.json
+.claude/

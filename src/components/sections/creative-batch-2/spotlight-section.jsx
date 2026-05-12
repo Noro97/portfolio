@@ -1,15 +1,25 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useRef } from 'react';
+
+const MASK = 'radial-gradient(circle 220px at var(--mx) var(--my), #000 0%, transparent 70%)';
 
 export function SpotlightSection({ accent }) {
   const ref = useRef(null);
-  const [pos, setPos] = useState({ x: -300, y: -300, active: false });
+  const revealRef = useRef(null);
+
   const onMove = (e) => {
-    const r = ref.current.getBoundingClientRect();
-    setPos({ x: e.clientX - r.left, y: e.clientY - r.top, active: true });
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+    el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    if (revealRef.current) revealRef.current.style.opacity = '1';
   };
-  const onLeave = () => setPos(p => ({ ...p, active: false }));
+  const onLeave = () => {
+    if (revealRef.current) revealRef.current.style.opacity = '0';
+  };
+
   return (
     <section
       ref={ref}
@@ -17,21 +27,19 @@ export function SpotlightSection({ accent }) {
       data-screen-label="Spotlight"
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      style={{
-        "--mx": `${pos.x}px`,
-        "--my": `${pos.y}px`,
-      }}
+      style={{ '--mx': '-300px', '--my': '-300px' }}
     >
       <div className="spotlight-base">
         <div className="spotlight-static">A short manifesto for the studio</div>
       </div>
       <div
+        ref={revealRef}
         className="spotlight-reveal"
         style={{
-          maskImage: `radial-gradient(circle 220px at ${pos.x}px ${pos.y}px, #000 0%, transparent 70%)`,
-          WebkitMaskImage: `radial-gradient(circle 220px at ${pos.x}px ${pos.y}px, #000 0%, transparent 70%)`,
+          maskImage: MASK,
+          WebkitMaskImage: MASK,
           background: accent,
-          opacity: pos.active ? 1 : 0,
+          opacity: 0,
         }}
       >
         <div className="spotlight-hidden">Make less, make it count</div>

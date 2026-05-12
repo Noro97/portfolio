@@ -1,33 +1,68 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { TESTIMONIALS } from './testimonial-data';
+
+const INTERVAL = 7000;
 
 export function About({ accent }) {
   const [idx, setIdx] = useState(0);
   const [dragX, setDragX] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [progress, setProgress] = useState(0);
   const dragRef = useRef({ active: false, startX: 0 });
+  const intervalRef = useRef(null);
+  const rafRef = useRef(null);
+  const startTimeRef = useRef(Date.now());
 
-  useEffect(() => {
-    const id = setInterval(() => setIdx((i) => (i + 1) % TESTIMONIALS.length), 7000);
-    return () => clearInterval(id);
+  const resetTimer = useCallback(() => {
+    clearInterval(intervalRef.current);
+    startTimeRef.current = Date.now();
+    intervalRef.current = setInterval(() => {
+      setIdx((i) => (i + 1) % TESTIMONIALS.length);
+      startTimeRef.current = Date.now();
+    }, INTERVAL);
   }, []);
+
+  /* auto-advance + progress bar RAF */
+  useEffect(() => {
+    resetTimer();
+    const tick = () => {
+      const elapsed = Date.now() - startTimeRef.current;
+      setProgress((elapsed / INTERVAL) * 100);
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      clearInterval(intervalRef.current);
+      cancelAnimationFrame(rafRef.current);
+    };
+  }, [resetTimer]);
+
+  function goTo(i) {
+    setIdx(i);
+    startTimeRef.current = Date.now();
+    resetTimer();
+  }
 
   function onDown(e) {
     dragRef.current.active = true;
-    dragRef.current.startX = e.clientX || e.touches[0].clientX;
+    dragRef.current.startX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+    setIsDragging(false);
   }
   function onMove(e) {
     if (!dragRef.current.active) return;
-    const x = (e.clientX || e.touches && e.touches[0].clientX) - dragRef.current.startX;
+    const x = (e.clientX ?? e.touches?.[0]?.clientX ?? 0) - dragRef.current.startX;
     setDragX(x);
+    setIsDragging(Math.abs(x) > 6);
   }
   function onUp() {
     if (!dragRef.current.active) return;
-    if (dragX < -60) setIdx((i) => (i + 1) % TESTIMONIALS.length);else
-    if (dragX > 60) setIdx((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
+    if (dragX < -60) goTo((idx + 1) % TESTIMONIALS.length);
+    else if (dragX > 60) goTo((idx - 1 + TESTIMONIALS.length) % TESTIMONIALS.length);
     dragRef.current.active = false;
     setDragX(0);
+    setIsDragging(false);
   }
 
   return (
@@ -72,15 +107,29 @@ export function About({ accent }) {
         </div>
 
         <div
-          className="testimonials"
-          onMouseDown={onDown} onMouseMove={onMove} onMouseUp={onUp} onMouseLeave={onUp}
-          onTouchStart={onDown} onTouchMove={onMove} onTouchEnd={onUp}>
-
-          <div className="t-counter">
-            <span style={{ color: accent }}>{String(idx + 1).padStart(2, "0")}</span>
-            <span className="muted">/ {String(TESTIMONIALS.length).padStart(2, "0")}</span>
+          className={`testimonials ${isDragging ? 'testimonials-dragging' : ''}`}
+          onMouseDown={onDown}
+          onMouseMove={onMove}
+          onMouseUp={onUp}
+          onMouseLeave={onUp}
+          onTouchStart={onDown}
+          onTouchMove={onMove}
+          onTouchEnd={onUp}
+        >
+          <div className="t-header">
+            <div className="t-counter">
+              <span style={{ color: accent }}>{String(idx + 1).padStart(2, '0')}</span>
+              <span className="muted">/ {String(TESTIMONIALS.length).padStart(2, '0')}</span>
+            </div>
+            <div className="t-drag-hint" aria-hidden="true">
+              <svg width="28" height="12" viewBox="0 0 28 12" fill="none">
+                <path d="M2 6h24M18 1l5 5-5 5M10 1L5 6l5 5" stroke="currentColor" strokeWidth="1" opacity="0.4" />
+              </svg>
+            </div>
           </div>
-          <div className="t-quote-mark" style={{ color: accent }}>“</div>
+
+          <div className="t-quote-mark" style={{ color: accent }}>"</div>
+
           <div className="t-stage">
             {TESTIMONIALS.map((t, i) => {
               const offset = i - idx;
@@ -88,35 +137,60 @@ export function About({ accent }) {
                 <blockquote
                   key={i}
                   className="t-card"
+                  aria-hidden={offset !== 0}
                   style={{
                     transform: `translateX(calc(${offset * 100}% + ${offset === 0 ? dragX : 0}px))`,
-                    opacity: offset === 0 ? 1 : 0.0,
-                    pointerEvents: offset === 0 ? "auto" : "none"
-                  }}>
-
+                    opacity: offset === 0 ? 1 : 0,
+                    pointerEvents: offset === 0 ? 'auto' : 'none',
+                    transition: isDragging ? 'none' : 'transform 400ms cubic-bezier(0.4,0,0.2,1), opacity 300ms',
+                  }}
+                >
                   <p>{t.quote}</p>
                   <footer>
-                    <div className="t-avatar" style={{ background: t.color, color: "#1a1a1a" }}>{t.avatar}</div>
+                    <div className="t-avatar" style={{ background: t.color, color: '#1a1a1a' }}>{t.avatar}</div>
                     <div>
                       <div className="t-name">{t.name}</div>
                       <div className="t-role">{t.role}</div>
                     </div>
                   </footer>
-                </blockquote>);
-
+                </blockquote>
+              );
             })}
           </div>
+
+          {/* auto-play progress bar */}
+          <div className="t-progress-track">
+            <div
+              className="t-progress-fill"
+              style={{ width: `${progress}%`, background: accent }}
+            />
+          </div>
+
           <div className="t-controls">
-            <button onClick={() => setIdx((i) => (i - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)} aria-label="Previous">←</button>
-            <div className="t-dots">
-              {TESTIMONIALS.map((_, i) =>
-              <button key={i} onClick={() => setIdx(i)} className={i === idx ? "active" : ""} style={i === idx ? { background: accent } : {}} />
-              )}
+            <button
+              onClick={() => goTo((idx - 1 + TESTIMONIALS.length) % TESTIMONIALS.length)}
+              aria-label="Previous testimonial"
+            >←</button>
+            <div className="t-dots" role="tablist" aria-label="Testimonials">
+              {TESTIMONIALS.map((_, i) => (
+                <button
+                  key={i}
+                  role="tab"
+                  aria-selected={i === idx}
+                  aria-label={`Testimonial ${i + 1}`}
+                  onClick={() => goTo(i)}
+                  className={i === idx ? 'active' : ''}
+                  style={i === idx ? { background: accent } : {}}
+                />
+              ))}
             </div>
-            <button onClick={() => setIdx((i) => (i + 1) % TESTIMONIALS.length)} aria-label="Next">→</button>
+            <button
+              onClick={() => goTo((idx + 1) % TESTIMONIALS.length)}
+              aria-label="Next testimonial"
+            >→</button>
           </div>
         </div>
       </div>
-    </section>);
-
+    </section>
+  );
 }

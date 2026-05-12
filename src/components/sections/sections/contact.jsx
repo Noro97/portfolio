@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+const MAX_MSG = 600;
+
 export function Contact({ accent }) {
-  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [touched, setTouched] = useState({});
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -12,9 +14,9 @@ export function Contact({ accent }) {
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
   const errors = {
-    name: form.name.trim().length < 2 ? "Tell me what to call you" : "",
-    email: !/^\S+@\S+\.\S+$/.test(form.email) ? "Need a valid email" : "",
-    message: form.message.trim().length < 10 ? "A line or two — what are you working on?" : ""
+    name: form.name.trim().length < 2 ? 'Tell me what to call you' : '',
+    email: !/^\S+@\S+\.\S+$/.test(form.email) ? 'Need a valid email' : '',
+    message: form.message.trim().length < 10 ? 'A line or two — what are you working on?' : '',
   };
   const valid = !errors.name && !errors.email && !errors.message;
 
@@ -25,6 +27,9 @@ export function Contact({ accent }) {
     setSending(true);
     timerRef.current = setTimeout(() => { setSending(false); setSent(true); }, 900);
   }
+
+  const msgLen = form.message.length;
+  const msgNearLimit = msgLen > MAX_MSG * 0.8;
 
   if (sent) {
     return (
@@ -37,12 +42,15 @@ export function Contact({ accent }) {
           </div>
           <h2>Message in the queue.</h2>
           <p>I read every note personally. Expect a reply within two working days — usually faster.</p>
-          <button onClick={() => {setSent(false);setForm({ name: "", email: "", message: "" });setTouched({});}} className="btn btn-secondary">
+          <button
+            onClick={() => { setSent(false); setForm({ name: '', email: '', message: '' }); setTouched({}); }}
+            className="btn btn-secondary"
+          >
             Send another
           </button>
         </div>
-      </section>);
-
+      </section>
+    );
   }
 
   return (
@@ -73,53 +81,104 @@ export function Contact({ accent }) {
             </div>
           </div>
         </div>
+
         <form className="contact-form" onSubmit={submit} noValidate>
-          <div className={`field ${touched.name && errors.name ? "field-err" : ""}`}>
-            <label>01 / Name</label>
+          {/* Name */}
+          <div className={`field field-float ${form.name ? 'field-filled' : ''} ${touched.name && errors.name ? 'field-err' : ''} ${touched.name && !errors.name ? 'field-ok' : ''}`}>
             <input
               type="text"
+              id="cf-name"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               onBlur={() => setTouched({ ...touched, name: true })}
-              placeholder="Your name or your team's" />
-
-            {touched.name && errors.name && <span className="err">{errors.name}</span>}
+              placeholder=" "
+              autoComplete="name"
+            />
+            <label htmlFor="cf-name">
+              <span className="field-num" style={{ color: accent }}>01</span> Name
+            </label>
+            {touched.name && errors.name && (
+              <span className="err" role="alert">{errors.name}</span>
+            )}
+            {touched.name && !errors.name && (
+              <span className="field-check" style={{ color: accent }}>✓</span>
+            )}
           </div>
-          <div className={`field ${touched.email && errors.email ? "field-err" : ""}`}>
-            <label>02 / Email</label>
+
+          {/* Email */}
+          <div className={`field field-float ${form.email ? 'field-filled' : ''} ${touched.email && errors.email ? 'field-err' : ''} ${touched.email && !errors.email ? 'field-ok' : ''}`}>
             <input
               type="email"
+              id="cf-email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               onBlur={() => setTouched({ ...touched, email: true })}
-              placeholder="you@company.com" />
-
-            {touched.email && errors.email && <span className="err">{errors.email}</span>}
+              placeholder=" "
+              autoComplete="email"
+            />
+            <label htmlFor="cf-email">
+              <span className="field-num" style={{ color: accent }}>02</span> Email
+            </label>
+            {touched.email && errors.email && (
+              <span className="err" role="alert">{errors.email}</span>
+            )}
+            {touched.email && !errors.email && (
+              <span className="field-check" style={{ color: accent }}>✓</span>
+            )}
           </div>
-          <div className={`field ${touched.message && errors.message ? "field-err" : ""}`}>
-            <label>03 / What are you building</label>
+
+          {/* Message */}
+          <div className={`field field-float field-textarea ${form.message ? 'field-filled' : ''} ${touched.message && errors.message ? 'field-err' : ''} ${touched.message && !errors.message ? 'field-ok' : ''}`}>
             <textarea
+              id="cf-message"
               rows="5"
               value={form.message}
+              maxLength={MAX_MSG}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
               onBlur={() => setTouched({ ...touched, message: true })}
-              placeholder="A sentence on the team, the surface, and the timeline." />
-
-            {touched.message && errors.message && <span className="err">{errors.message}</span>}
+              placeholder=" "
+            />
+            <label htmlFor="cf-message">
+              <span className="field-num" style={{ color: accent }}>03</span> What are you building
+            </label>
+            <div className="field-footer">
+              {touched.message && errors.message
+                ? <span className="err" role="alert">{errors.message}</span>
+                : touched.message && !errors.message
+                  ? <span className="field-check" style={{ color: accent }}>✓</span>
+                  : <span />
+              }
+              <span
+                className="field-count"
+                style={{ color: msgNearLimit ? 'var(--accent)' : 'var(--fg-dim)' }}
+              >
+                {msgLen}/{MAX_MSG}
+              </span>
+            </div>
           </div>
+
           <button
             type="submit"
-            className="btn btn-primary btn-lg"
+            className="btn btn-primary btn-lg contact-submit"
             disabled={sending}
-            style={{ background: accent }}>
-
-            <span>{sending ? "Sending…" : "Send the brief"}</span>
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-              <path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
+            style={{ background: accent }}
+          >
+            {sending ? (
+              <>
+                <span className="contact-spinner" aria-hidden="true"></span>
+                <span>Sending…</span>
+              </>
+            ) : (
+              <>
+                <span>Send the brief</span>
+                <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                  <path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </>
+            )}
           </button>
         </form>
       </div>
-    </section>);
-
+    </section>
+  );
 }

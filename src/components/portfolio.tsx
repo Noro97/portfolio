@@ -142,7 +142,7 @@ export function Portfolio() {
       <CommandPalette accent={accent} />
       <MessageDock accent={accent} />
       <SpinningSticker accent={accent} />
-      <NowPlaying />
+      <NowPlaying accent={accent} />
       <Reveal><Press accent={accent} /></Reveal>
       <Reveal><FAQ accent={accent} /></Reveal>
       <Reveal><CTABanner accent={accent} /></Reveal>

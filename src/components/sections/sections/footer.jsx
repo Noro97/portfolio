@@ -1,15 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 export function Footer({ accent }) {
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState('');
+  const [touched, setTouched] = useState(false);
+  const [subbing, setSubbing] = useState(false);
   const [subbed, setSubbed] = useState(false);
+  const timerRef = useRef(null);
+
+  const isValid = /^\S+@\S+\.\S+$/.test(email);
+  const showErr = touched && !isValid && email.length > 0;
+
   function sub(e) {
     e.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(email)) return;
-    setSubbed(true);
+    setTouched(true);
+    if (!isValid) return;
+    setSubbing(true);
+    timerRef.current = setTimeout(() => {
+      setSubbing(false);
+      setSubbed(true);
+    }, 900);
   }
+
   return (
     <footer className="footer" data-screen-label="06 Footer">
       <div className="footer-top">
@@ -39,21 +52,41 @@ export function Footer({ accent }) {
         </div>
         <div className="footer-col footer-news">
           <div className="muted">A letter, every other Sunday.</div>
-          {!subbed ?
-          <form onSubmit={sub} className="news-form">
-              <input
-              type="email"
-              placeholder="you@somewhere.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)} />
-
-              <button type="submit" style={{ color: accent }}>Subscribe →</button>
-            </form> :
-
-          <div className="news-thanks" style={{ color: accent }}>
+          {!subbed ? (
+            <form onSubmit={sub} className="news-form" noValidate>
+              <div className={`news-input-wrap ${showErr ? 'news-input-err' : ''} ${touched && isValid ? 'news-input-ok' : ''}`}>
+                <input
+                  type="email"
+                  placeholder="you@somewhere.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  onBlur={() => setTouched(true)}
+                  aria-label="Email address"
+                  aria-invalid={showErr}
+                  disabled={subbing}
+                />
+                <button
+                  type="submit"
+                  style={{ color: subbing ? 'var(--fg-dim)' : accent }}
+                  disabled={subbing}
+                  aria-label="Subscribe"
+                >
+                  {subbing ? (
+                    <span className="news-spinner" aria-hidden="true" style={{ borderTopColor: accent }}></span>
+                  ) : (
+                    'Subscribe →'
+                  )}
+                </button>
+              </div>
+              {showErr && (
+                <span className="news-err" role="alert">Enter a valid email address</span>
+              )}
+            </form>
+          ) : (
+            <div className="news-thanks" style={{ color: accent }}>
               ✓ You're in. Check your inbox for the latest issue.
             </div>
-          }
+          )}
           <div className="news-meta">
             <span>1,847 readers</span>
             <span className="dot-sep">·</span>
@@ -71,6 +104,6 @@ export function Footer({ accent }) {
           <span>v04.2.1</span>
         </div>
       </div>
-    </footer>);
-
+    </footer>
+  );
 }
